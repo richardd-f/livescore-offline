@@ -8,6 +8,7 @@
 ## 🚀 Features
 
 * **Dual-Window Sync:** Control the main scoreboard from a separate, popup window.
+* **Customizable Team Amount & Name.**
 * **Security Optimized:** Uses the `postMessage` API to ensure the two windows can communicate even when running as local files in Chrome/Edge.
 * **Broadcast Ready:** High-contrast, dark-mode design optimized for OBS capture or big-screen projection.
 
