@@ -9,7 +9,6 @@ This project is designed to run entirely offline (via `file://`) while providing
 ## 🚀 Features
 
 * **Dual-Window Sync:** Control the main scoreboard from a separate, popup window.
-* **Zero Dependencies:** No internet required. No external libraries or CDNs.
 * **Security Optimized:** Uses the `postMessage` API to ensure the two windows can communicate even when running as local files in Chrome/Edge.
 * **Broadcast Ready:** High-contrast, dark-mode design optimized for OBS capture or big-screen projection.
 
@@ -50,6 +49,7 @@ Browsers like **Chrome** and **Edge** often block direct DOM access when running
 The app uses a **Parent-Child** communication bridge:
 * **The Parent (`display.html`)** listens for "message" events.
 * **The Child (`controller.html`)** sends data packets containing the current score and team names using `window.opener.postMessage(data, '*')`.
+* **TailwindCSS CDN
 
 ---
 *Created by [Richard F](https://github.com/richardd-f)*
