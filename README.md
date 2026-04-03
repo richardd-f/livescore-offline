@@ -49,7 +49,7 @@ Browsers like **Chrome** and **Edge** often block direct DOM access when running
 The app uses a **Parent-Child** communication bridge:
 * **The Parent (`display.html`)** listens for "message" events.
 * **The Child (`controller.html`)** sends data packets containing the current score and team names using `window.opener.postMessage(data, '*')`.
-* **TailwindCSS CDN
+* **TailwindCSS CDN**
 
 ---
 *Created by [Richard F](https://github.com/richardd-f)*
