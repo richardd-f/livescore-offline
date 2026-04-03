@@ -2,7 +2,7 @@
 
 #### Livescore Counter app, with separated display window and control window.
 #### This project is designed to run entirely offline (via `file://`) while providing a clean, "broadcast-ready" scoreboard for viewers and a separate control panel for the operator.
-#### While the app doesnt need server, it still need an internet connection for TailwindCDN.
+#### While the app doesnt need web-server, it still need an internet connection for TailwindCDN.
 ---
 
 ## 🚀 Features
