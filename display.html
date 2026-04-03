@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livescore Display</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+        .score-font {
+            font-family: 'Oswald', sans-serif;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-gray-900 to-black">
+
+    <!-- Launch Button -->
+    <button id="launch-btn" onclick="launchController()" class="absolute top-8 right-8 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-8 rounded shadow-lg transition-all z-50 ring-2 ring-blue-500/50 hover:scale-105 uppercase tracking-wide">
+        Launch Controller
+    </button>
+
+    <!-- Scoreboard Container -->
+    <div class="relative w-full max-w-[95%] lg:max-w-[80%] xl:max-w-[70%] flex flex-col items-center rounded-3xl backdrop-blur-md bg-white/5 border border-white/10 shadow-2xl p-6 md:p-12 overflow-hidden mx-4 min-h-[400px] justify-center">
+        
+        <!-- Background Glow effects -->
+        <div class="absolute top-0 left-1/4 w-72 h-72 bg-blue-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 transform -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-1/4 w-72 h-72 bg-red-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 transform translate-y-1/2"></div>
+
+        <!-- Match Period Badge -->
+        <div class="mb-8 md:mb-12 z-10 w-full text-center">
+            <span id="match-period" class="uppercase tracking-[0.3em] text-sm md:text-base font-bold bg-white/10 text-gray-200 px-8 py-3 rounded-full border border-white/20 shadow-inner backdrop-blur-sm">
+                1st Half
+            </span>
+        </div>
+
+        <!-- Dynamic Teams Container -->
+        <div id="teams-container" class="flex flex-row flex-wrap items-center justify-center gap-x-8 gap-y-12 w-full z-10">
+            <!-- Rendered by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        let controllerWin = null;
+
+        function launchController() {
+            const width = 600; // slightly wider for dynamic grids
+            const height = 750;
+            const left = (screen.width/2)-(width/2);
+            const top = (screen.height/2)-(height/2);
+            
+            controllerWin = window.open('controller.html', 'AdminController', `width=${width},height=${height},left=${left},top=${top}`);
+            
+            if(controllerWin) {
+                document.getElementById('launch-btn').classList.add('hidden');
+                const checkWindow = setInterval(() => {
+                    if (controllerWin.closed) {
+                        document.getElementById('launch-btn').classList.remove('hidden');
+                        clearInterval(checkWindow);
+                    }
+                }, 1000);
+            } else {
+                alert("Please allow popups to open the controller!");
+            }
+        }
+
+        window.addEventListener("message", (event) => {
+            const data = event.data;
+            if (data && typeof data === 'object') {
+                if (data.matchPeriod !== undefined) {
+                    document.getElementById('match-period').innerText = data.matchPeriod;
+                }
+                
+                if (data.teams && Array.isArray(data.teams)) {
+                    renderTeams(data.teams);
+                }
+            }
+        });
+
+        // Safe HTML entity replacer
+        function escapeHtml(unsafe) {
+            return (unsafe||'').toString()
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;");
+        }
+
+        function renderTeams(teamsData) {
+            const container = document.getElementById('teams-container');
+            
+            const currentRenderedCount = Number(container.dataset.renderedCount) || 0;
+            
+            // Re-render completely if the count of teams changed
+            if (currentRenderedCount !== teamsData.length) {
+                container.innerHTML = '';
+            }
+            
+            if (container.innerHTML.trim() === '') {
+                // Full render
+                container.dataset.renderedCount = teamsData.length;
+                const isMany = teamsData.length > 3;
+                let htmlFragments = '';
+                
+                teamsData.forEach((team, index) => {
+                    
+                    // Add a separator dash for between elements if exactly 2 teams
+                    if (teamsData.length === 2 && index === 1) {
+                        htmlFragments += `<div class="text-5xl md:text-7xl text-gray-600 font-bold opacity-50 px-4 md:px-8">-</div>`;
+                    }
+
+                    const nameClasses = isMany 
+                        ? "font-extrabold uppercase tracking-wider text-center text-white truncate max-w-[200px]" 
+                        : "font-extrabold uppercase tracking-wider text-center text-white truncate max-w-[300px]";
+                        
+                    const scoreClasses = isMany
+                        ? "score-font text-[6rem] md:text-[8rem] font-bold leading-none text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+                        : "score-font text-[10rem] md:text-[12rem] lg:text-[15rem] font-bold leading-none text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]";
+
+                    htmlFragments += `
+                        <div class="flex flex-col items-center flex-1 min-w-[200px] px-2">
+                            <div id="team-name-${index}" class="${nameClasses}" style="text-shadow: 0 8px 16px rgba(0,0,0,0.6); font-size: ${team.fontSize}px;">${escapeHtml(team.name)}</div>
+                            <div id="team-score-${index}" class="${scoreClasses} mt-4 md:mt-8">${team.score}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = htmlFragments;
+            } else {
+                // Just update values without touching DOM aggressively
+                teamsData.forEach((team, index) => {
+                    const nameEl = document.getElementById(`team-name-${index}`);
+                    const scoreEl = document.getElementById(`team-score-${index}`);
+                    if (nameEl) {
+                        nameEl.innerText = team.name;
+                        if (team.fontSize) {
+                            nameEl.style.fontSize = team.fontSize + 'px';
+                        }
+                    }
+                    if (scoreEl) scoreEl.innerText = team.score;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
