@@ -69,9 +69,54 @@
             }
         }
 
+        // Web Audio API context
+        let audioCtx;
+
+        function playBeep(freq = 880, type = 'sine', dur = 0.12, vol = 0.4) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc  = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function soundTambah() {
+            // Double ding ascending
+            playBeep(660, 'sine', 0.1, 0.3);
+            setTimeout(() => playBeep(880, 'sine', 0.12, 0.35), 80);
+        }
+
+        function soundKurang() {
+            playBeep(330, 'triangle', 0.15, 0.3);
+        }
+
+        function soundReset() {
+            // Descending sweep
+            [600, 450, 320].forEach((f, i) => setTimeout(() => playBeep(f, 'sawtooth', 0.1, 0.25), i * 80));
+        }
+
         window.addEventListener("message", (event) => {
             const data = event.data;
             if (data && typeof data === 'object') {
+                if (data.action === 'playSound') {
+                    if (data.type === 'tambah') soundTambah();
+                    if (data.type === 'kurang') soundKurang();
+                    if (data.type === 'reset') soundReset();
+                    return;
+                }
+                
                 if (data.matchPeriod !== undefined) {
                     document.getElementById('match-period').innerText = data.matchPeriod;
                 }

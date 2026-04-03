@@ -27,12 +27,23 @@
         <div class="flex justify-between items-center">
             <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Match Information</h2>
             
-            <!-- Teams count setting -->
-            <div class="flex items-center space-x-2">
-                <span class="text-xs font-semibold text-gray-600 mr-1">Teams:</span>
-                <button onclick="removeTeam()" class="w-7 h-7 flex items-center justify-center bg-gray-100 border border-gray-300 hover:bg-gray-200 rounded text-gray-800 transition font-bold select-none">-</button>
-                <span id="team-count" class="text-sm font-bold w-4 text-center tabular-nums">2</span>
-                <button onclick="addTeam()" class="w-7 h-7 flex items-center justify-center bg-gray-100 border border-gray-300 hover:bg-gray-200 rounded text-gray-800 transition font-bold select-none">+</button>
+            <div class="flex items-center space-x-4">
+                <!-- Sound Toggle -->
+                <div class="flex items-center">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="sound-toggle" class="sr-only peer" checked>
+                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                        <span class="ml-2 text-xs font-semibold text-gray-600">Sound</span>
+                    </label>
+                </div>
+            
+                <!-- Teams count setting -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-gray-600 mr-1">Teams:</span>
+                    <button onclick="removeTeam()" class="w-7 h-7 flex items-center justify-center bg-gray-100 border border-gray-300 hover:bg-gray-200 rounded text-gray-800 transition font-bold select-none">-</button>
+                    <span id="team-count" class="text-sm font-bold w-4 text-center tabular-nums">2</span>
+                    <button onclick="addTeam()" class="w-7 h-7 flex items-center justify-center bg-gray-100 border border-gray-300 hover:bg-gray-200 rounded text-gray-800 transition font-bold select-none">+</button>
+                </div>
             </div>
         </div>
         <div>
@@ -180,6 +191,13 @@
             teams[index].score = Math.max(0, teams[index].score + delta);
             renderTeamsUI(); 
             updateDisplay();
+
+            if (document.getElementById('sound-toggle').checked) {
+                if (window.opener && !window.opener.closed) {
+                    const soundType = delta > 0 ? 'tambah' : 'kurang';
+                    window.opener.postMessage({ action: 'playSound', type: soundType }, "*");
+                }
+            }
         }
 
         function setPeriod(period) {
@@ -201,6 +219,13 @@
             if (confirm("Are you sure you want to reset the match? All scores will be cleared.")) {
                 teams.forEach(t => t.score = 0);
                 document.getElementById('match-period-input').value = "1st Half";
+                
+                if (document.getElementById('sound-toggle').checked) {
+                    if (window.opener && !window.opener.closed) {
+                        window.opener.postMessage({ action: 'playSound', type: 'reset' }, "*");
+                    }
+                }
+
                 renderTeamsUI();
                 updateDisplay();
             }
